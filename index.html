@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>BoisPro — Solivage Terrasse</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#7C4D2A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BoisPro">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F0EAE2;--surf:#FFF;--bd:#DDD3C8;--bd2:#B8A898;
+  --wood:#7C4D2A;--wood2:#A0622E;--woodl:#D4956A;--woodp:#F0D4B8;--woodf:#FBF3EC;
+  --pine:#3D6B35;--pinel:#5A9E6F;
+  --blue:#3A6EA8;--bluel:#6A9ED8;
+  --txt:#1E140A;--txts:#8C7260;--txtm:#B8A898;
+  --red:#C04040;--yel:#C09020;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--txt);}
+
+/* ── SHELL ── */
+.app{display:flex;flex-direction:column;height:100vh;}
+
+header{background:var(--wood);height:50px;display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;box-shadow:0 2px 10px rgba(50,15,0,.35);}
+.logo{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:1px;white-space:nowrap;}
+.logo span{color:var(--woodp);}
+
+/* NAV STEPS */
+.nav{display:flex;gap:2px;flex:1;margin:0 10px;}
+.nbtn{display:flex;align-items:center;gap:6px;padding:0 12px;height:100%;border:none;background:transparent;color:rgba(255,255,255,.45);font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:500;cursor:pointer;border-radius:6px;transition:all .15s;white-space:nowrap;}
+.nbtn .num{width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:700;flex-shrink:0;}
+.nbtn:hover{color:rgba(255,255,255,.8);}
+.nbtn.active{color:#fff;background:rgba(255,255,255,.12);}
+.nbtn.active .num{background:var(--woodp);color:var(--wood);}
+.nbtn.done .num{background:var(--pinel);color:#fff;}
+
+.hbtns{display:flex;gap:6px;margin-left:auto;}
+.hbtn{padding:5px 11px;border-radius:6px;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:rgba(255,255,255,.8);font-family:'Outfit',sans-serif;font-size:.76rem;cursor:pointer;transition:all .15s;}
+.hbtn:hover{background:rgba(255,255,255,.15);}
+.hbtn.go{background:var(--woodp);border-color:var(--woodp);color:var(--wood);font-weight:700;}
+.hbtn.go:hover{background:#fff;}
+
+/* ── PAGES ── */
+.page{display:none;flex:1;overflow:hidden;}
+.page.active{display:flex;}
+
+/* ══ PAGE DESSIN ══ */
+#pg-dessin{flex-direction:row;}
+.dsidebar{width:255px;flex-shrink:0;background:var(--surf);border-right:1px solid var(--bd);display:flex;flex-direction:column;}
+.dscroll{flex:1;overflow-y:auto;padding:12px;}
+.dscroll::-webkit-scrollbar{width:4px;}
+.dscroll::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:4px;}
+.dtoolbar{background:var(--surf);border-bottom:1px solid var(--bd);padding:7px 10px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex-shrink:0;}
+.cwrap{flex:1;position:relative;overflow:hidden;}
+#dc{display:block;touch-action:none;}
+.cinfo{position:absolute;bottom:9px;left:10px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:rgba(70,40,10,.6);pointer-events:none;background:rgba(255,255,255,.75);padding:3px 8px;border-radius:5px;}
+.ccoords{position:absolute;top:8px;right:10px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:rgba(80,50,20,.4);pointer-events:none;}
+
+/* ══ PAGE CALCULS ══ */
+#pg-calculs{flex-direction:row;}
+.cleft{width:270px;flex-shrink:0;background:var(--surf);border-right:1px solid var(--bd);overflow-y:auto;padding:12px;}
+.cleft::-webkit-scrollbar{width:4px;}
+.cleft::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:4px;}
+.cright{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+.cright::-webkit-scrollbar{width:4px;}
+.cright::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:4px;}
+
+/* ══ PAGE RÉSULTATS ══ */
+#pg-resultats{overflow-y:auto;flex-direction:column;align-items:center;}
+#pg-resultats::-webkit-scrollbar{width:5px;}
+#pg-resultats::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:4px;}
+.res-inner{max-width:860px;width:100%;padding:20px 20px 40px;}
+
+/* ── COMPOSANTS ── */
+.sec{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--txtm);margin:13px 0 7px;display:flex;align-items:center;gap:7px;}
+.sec::after{content:'';flex:1;height:1px;background:var(--bd);}
+.sec:first-child{margin-top:2px;}
+
+.panel{background:var(--woodf);border:1.5px solid var(--bd);border-radius:10px;padding:13px;margin-bottom:11px;}
+.ptitle{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--wood);margin-bottom:11px;display:flex;align-items:center;gap:7px;}
+.ptitle::after{content:'';flex:1;height:1px;background:var(--bd);}
+.badge{border-radius:4px;padding:2px 6px;font-size:.53rem;letter-spacing:.8px;}
+.b1{background:var(--wood);color:#fff;}
+.b2{background:var(--blue);color:#fff;}
+.b3{background:var(--pine);color:#fff;}
+.b4{background:#8B4A8A;color:#fff;}
+
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.fg{margin-bottom:9px;}
+.fl{display:block;font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--txts);margin-bottom:4px;}
+.hint{font-size:.63rem;color:var(--txtm);font-family:'JetBrains Mono',monospace;margin-top:3px;line-height:1.4;}
+input[type=number],input[type=text],select{width:100%;padding:7px 9px;border:1.5px solid var(--bd);border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--txt);background:var(--bg);outline:none;transition:border-color .15s;-webkit-appearance:none;}
+input[type=number]{color:var(--wood);font-weight:700;}
+input:focus,select:focus{border-color:var(--wood2);}
+
+.tbtn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--surf);cursor:pointer;font-size:.74rem;font-weight:500;color:var(--txts);transition:all .15s;white-space:nowrap;font-family:'Outfit',sans-serif;}
+.tbtn:hover{border-color:var(--wood);color:var(--wood);}
+.tbtn.on{background:var(--wood);border-color:var(--wood);color:#fff;}
+.tbtn.tg{border-color:var(--pine);color:var(--pine);}
+.tbtn.tg:hover,.tbtn.tg.on{background:var(--pine);border-color:var(--pine);color:#fff;}
+.tbtn.tr{border-color:var(--red);color:var(--red);}
+.tbtn.tr:hover{background:var(--red);color:#fff;}
+.tsep{width:1px;height:24px;background:var(--bd);margin:0 2px;}
+
+/* ZONE CARD */
+.zcard{background:#fff;border:1.5px solid var(--bd);border-radius:9px;padding:8px 10px;margin-bottom:6px;cursor:pointer;transition:all .15s;}
+.zcard:hover{border-color:var(--woodl);}
+.zcard.za{border-color:var(--wood);background:var(--woodp);}
+.zcard.zd{border-color:var(--yel);background:#FFFAEE;}
+.zh{display:flex;align-items:center;gap:7px;}
+.zdot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.zn{font-size:.82rem;font-weight:600;flex:1;}
+.zarea{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--wood);font-weight:700;}
+.zpts{font-size:.65rem;color:var(--txtm);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.zacts{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;}
+.zb{padding:3px 7px;border-radius:5px;border:1px solid var(--bd);background:transparent;cursor:pointer;font-size:.67rem;font-family:'Outfit',sans-serif;color:var(--txts);transition:all .12s;}
+.zb:hover{border-color:var(--wood);color:var(--wood);}
+.zb.del:hover{border-color:var(--red);color:var(--red);}
+
+/* STATS */
+.shero{background:linear-gradient(135deg,var(--wood),#5A3018);border-radius:10px;padding:14px;color:#fff;margin-bottom:10px;}
+.shero .val{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--woodp);line-height:1;}
+.shero .lbl{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:2px;text-transform:uppercase;opacity:.55;margin-top:4px;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+.ss{background:var(--woodf);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;}
+.ss .val{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:var(--wood);}
+.ss .val.blue{color:var(--blue);}
+.ss .val.green{color:var(--pine);}
+.ss .val.purple{color:#8B4A8A;}
+.ss .lbl{font-size:.65rem;color:var(--txts);margin-top:2px;}
+
+/* CANVAS SOLIVAGE */
+.scwrap{border-radius:10px;overflow:hidden;background:#1A1108;flex-shrink:0;}
+#sc{display:block;width:100%;}
+
+/* TABLEAU SOLIVES */
+.sol-table-wrap{background:#fff;border:1px solid var(--bd);border-radius:9px;overflow:hidden;}
+.sol-table-head{background:var(--wood);color:#fff;padding:8px 13px;font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;}
+.sol-scroll{max-height:240px;overflow-y:auto;}
+.sol-scroll::-webkit-scrollbar{width:3px;}
+.sol-scroll::-webkit-scrollbar-thumb{background:var(--bd2);}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:7px 12px;font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--txtm);border-bottom:1px solid var(--bd);background:var(--woodf);}
+td{padding:7px 12px;font-family:'JetBrains Mono',monospace;font-size:.78rem;border-bottom:1px solid rgba(200,180,160,.25);color:var(--txt);}
+td.r{text-align:right;color:var(--wood);font-weight:600;}
+td.rb{text-align:right;color:var(--blue);font-weight:600;}
+td.rg{text-align:right;color:var(--pine);font-weight:600;}
+tr:last-child td{border-bottom:none;}
+tr.tr-sec td{background:var(--woodf);color:var(--wood);font-weight:700;font-size:.68rem;letter-spacing:1px;text-transform:uppercase;}
+tr.tr-tot td{border-top:2px solid var(--wood);font-weight:700;font-size:.82rem;}
+
+/* ALERT */
+.al{border-radius:8px;padding:8px 12px;font-size:.73rem;margin-bottom:9px;font-family:'JetBrains Mono',monospace;border:1px solid;line-height:1.5;}
+.ag{background:rgba(61,107,53,.08);border-color:rgba(61,107,53,.3);color:var(--pine);}
+.ao{background:rgba(196,144,32,.08);border-color:rgba(196,144,32,.3);color:#8A6010;}
+.ab{background:rgba(58,110,168,.07);border-color:rgba(58,110,168,.25);color:var(--blue);}
+.ar{background:rgba(192,64,64,.07);border-color:rgba(192,64,64,.25);color:var(--red);}
+
+.notice{background:#FFF8EE;border:1px solid #E8C88A;border-radius:7px;padding:8px 10px;font-size:.71rem;color:#7A5020;line-height:1.5;margin-bottom:8px;}
+
+/* STABS */
+.stabs{display:flex;gap:5px;margin-bottom:9px;}
+.stab{padding:5px 11px;border-radius:6px;border:1px solid var(--bd);background:transparent;color:var(--txts);font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s;}
+.stab.on{background:var(--wood);border-color:var(--wood);color:#fff;}
+
+/* RÉSULTATS */
+.res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.res-card{background:var(--woodf);border:1.5px solid var(--bd);border-radius:9px;padding:12px;text-align:center;}
+.res-card .val{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--wood);line-height:1;}
+.res-card .val.blue{color:var(--blue);}
+.res-card .val.green{color:var(--pine);}
+.res-card .val.pur{color:#8B4A8A;}
+.res-card .lbl{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--txtm);margin-top:4px;}
+.res-card .sub{font-size:.68rem;color:var(--txts);margin-top:2px;}
+
+.twrap{background:#fff;border:1px solid var(--bd);border-radius:9px;overflow:hidden;margin-bottom:12px;}
+.thead{background:var(--wood);color:#fff;padding:9px 13px;font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;}
+
+@media(max-width:700px){.dsidebar,.cleft{display:none;}}
+@media(max-width:500px){.nav .nbtn span:not(.num){display:none;}}
+@media print{header,.dsidebar,.cleft,.stabs,.dtoolbar{display:none!important;}.page{display:block!important;overflow:visible!important;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Bois<span>Pro</span></div>
+  <div class="nav">
+    <button class="nbtn active" id="nb-dessin" onclick="goPage('dessin')"><span class="num">1</span><span>Dessiner</span></button>
+    <button class="nbtn" id="nb-calculs" onclick="goPage('calculs')"><span class="num">2</span><span>Paramètres</span></button>
+    <button class="nbtn" id="nb-resultats" onclick="goPage('resultats')"><span class="num">3</span><span>Résultats</span></button>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" onclick="resetAll()">🗑 Effacer</button>
+    <button class="hbtn go" onclick="goPage('resultats')">⚡ Calculer</button>
+  </div>
+</header>
+
+<!-- ══════════ PAGE 1 : DESSIN ══════════ -->
+<div class="page active" id="pg-dessin">
+
+  <div class="dsidebar">
+  <div class="dscroll">
+
+    <div class="sec">Formes</div>
+    <div id="zlist"></div>
+    <button class="tbtn tg" style="width:100%;justify-content:center;margin-bottom:5px;" onclick="addZone()">＋ Nouvelle forme</button>
+    <button class="tbtn" style="width:100%;justify-content:center;margin-bottom:12px;" onclick="addRect()">⬛ Rectangle rapide</button>
+
+    <div class="notice">
+      <b>Comment dessiner :</b><br>
+      Cliquez pour poser chaque angle. Double-clic ou <b>✓ Fermer</b> pour terminer.<br><br>
+      ✂️ Pour une <b>découpe intérieure</b> (pilier, arbre), créez une 2ème forme marquée comme "Découpe".
+    </div>
+
+    <div class="sec">Grille</div>
+    <div class="r2 fg">
+      <div><label class="fl">Pas grille</label>
+        <select id="gstep" onchange="redraw()"><option value="0.1">10cm</option><option value="0.25">25cm</option><option value="0.5" selected>50cm</option><option value="1">1m</option></select>
+      </div>
+      <div><label class="fl">Magnétisme</label>
+        <select id="snap"><option value="1" selected>Actif</option><option value="0">Non</option></select>
+      </div>
+    </div>
+
+    <div class="sec">Résumé</div>
+    <div id="dsumm" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--txts);line-height:1.9;">—</div>
+
+  </div>
+  </div>
+
+  <!-- CANVAS -->
+  <div style="flex:1;display:flex;flex-direction:column;">
+    <div class="dtoolbar">
+      <button class="tbtn on" id="t-draw" onclick="setMode('draw')">✏️ Dessiner</button>
+      <button class="tbtn" id="t-move" onclick="setMode('move')">↖ Déplacer pts</button>
+      <div class="tsep"></div>
+      <button class="tbtn" onclick="undoPt()">↩ Pt</button>
+      <button class="tbtn tg" onclick="closeZone()">✓ Fermer</button>
+      <div class="tsep"></div>
+      <button class="tbtn" onclick="resetView()">⊙ Centrer</button>
+      <div style="flex:1"></div>
+      <span id="dinfo" style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--txtm);"></span>
+    </div>
+    <div class="cwrap" id="cwrap">
+      <canvas id="dc"></canvas>
+      <div class="cinfo" id="cinfo">Cliquez pour poser des points · Double-clic ou ✓ Fermer pour terminer</div>
+      <div class="ccoords" id="ccoords"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ PAGE 2 : PARAMÈTRES ══════════ -->
+<div class="page" id="pg-calculs">
+
+  <div class="cleft">
+
+    <div class="panel">
+      <div class="ptitle">Solives <span class="badge b1">①</span></div>
+      <div class="r2 fg">
+        <div><label class="fl">Direction de pose</label>
+          <select id="p-sens" onchange="buildCalc()">
+            <option value="H">Horizontale (↔)</option>
+            <option value="V">Verticale (↕)</option>
+          </select>
+        </div>
+        <div><label class="fl">Entraxe (cm)</label>
+          <select id="p-ea" onchange="toggleV('p-ea','p-ea-v','custom');buildCalc()">
+            <option value="40">40</option><option value="45">45</option><option value="50" selected>50</option><option value="60">60</option><option value="custom">Perso.</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg" id="p-ea-v" style="display:none"><label class="fl">Entraxe personnalisé (cm)</label><input type="number" id="p-ea-val" value="50" step="1" oninput="buildCalc()"></div>
+      <div class="r2 fg">
+        <div><label class="fl">Section (mm)</label>
+          <select id="p-sec" onchange="toggleV('p-sec','p-sec-v','custom');buildCalc()">
+            <option value="38x150">38×150</option><option value="45x150">45×150</option><option value="63x150">63×150</option><option value="63x175">63×175</option><option value="75x175" selected>75×175</option><option value="75x200">75×200</option><option value="80x200">80×200</option><option value="custom">Perso.</option>
+          </select>
+        </div>
+        <div><label class="fl">Long. com. (m)</label>
+          <select id="p-lc" onchange="buildCalc()"><option value="3">3m</option><option value="3.6">3.6m</option><option value="4">4m</option><option value="4.8">4.8m</option><option value="5" selected>5m</option><option value="6">6m</option></select>
+        </div>
+      </div>
+      <div class="fg" id="p-sec-v" style="display:none"><label class="fl">Section perso (b×h mm)</label><input type="text" id="p-sec-val" placeholder="75x200" oninput="buildCalc()"></div>
+      <div class="r2 fg">
+        <div><label class="fl">Chutes (%)</label><input type="number" id="p-ch" value="10" step="1" oninput="buildCalc()"></div>
+        <div><label class="fl">Rive doublon</label><select id="p-rive" onchange="buildCalc()"><option value="0">Non</option><option value="1" selected>×1</option><option value="2">×2</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Débord (m) chaque côté</label><input type="number" id="p-deb" value="0.05" step="0.01" oninput="buildCalc()"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">Porteuses <span class="badge b2">②</span></div>
+      <div class="fg"><label class="fl">Portée max solives (m)</label>
+        <select id="p-portmax" onchange="buildCalc()">
+          <option value="0">Aucune (appui continu)</option>
+          <option value="1.5">1,50 m</option><option value="2" selected>2,00 m</option><option value="2.5">2,50 m</option><option value="3">3,00 m</option>
+        </select>
+        <div class="hint">Distance libre max entre deux appuis.</div>
+      </div>
+      <div class="r2 fg">
+        <div><label class="fl">Section porteuse</label>
+          <select id="p-psec" onchange="toggleV('p-psec','p-psec-v','custom');buildCalc()">
+            <option value="75x175">75×175</option><option value="75x200">75×200</option><option value="100x200" selected>100×200</option><option value="100x225">100×225</option><option value="120x240">120×240</option><option value="custom">Perso.</option>
+          </select>
+        </div>
+        <div><label class="fl">Long. com.</label><select id="p-plc" onchange="buildCalc()"><option value="3">3m</option><option value="4">4m</option><option value="5" selected>5m</option><option value="6">6m</option></select></div>
+      </div>
+      <div class="fg" id="p-psec-v" style="display:none"><label class="fl">Section perso porteuse</label><input type="text" id="p-psec-val" placeholder="100x200" oninput="buildCalc()"></div>
+      <div class="r2 fg">
+        <div><label class="fl">Chutes (%)</label><input type="number" id="p-pch" value="8" step="1" oninput="buildCalc()"></div>
+        <div><label class="fl">Rive porteuse</label><select id="p-prive" onchange="buildCalc()"><option value="0">Non</option><option value="1" selected>×1</option></select></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">Support <span class="badge b3">③</span></div>
+      <div class="fg"><label class="fl">Type</label>
+        <select id="p-sup" onchange="onSupChange()">
+          <option value="plots">Plots réglables</option>
+          <option value="poteaux">Poteaux bois + dés</option>
+          <option value="dalle">Lambourdes sur dalle</option>
+          <option value="pieds">Pieds métalliques</option>
+        </select>
+      </div>
+      <div id="sup-plots">
+        <div class="r2 fg"><div><label class="fl">Entraxe plots (m)</label><select id="p-eap" onchange="buildCalc()"><option value="1">1m</option><option value="1.2">1.2m</option><option value="1.5" selected>1.5m</option><option value="1.8">1.8m</option></select></div>
+        <div><label class="fl">Prix/plot (€)</label><input type="number" id="px-plot" value="8" step="0.5" oninput="buildCalc()"></div></div>
+      </div>
+      <div id="sup-poteaux" style="display:none">
+        <div class="r2 fg"><div><label class="fl">Section poteau</label><select id="p-scp" onchange="buildCalc()"><option value="90x90">90×90</option><option value="100x100" selected>100×100</option><option value="120x120">120×120</option></select></div>
+        <div><label class="fl">Haut. (m)</label><input type="number" id="p-hp" value="0.6" step="0.05" oninput="buildCalc()"></div></div>
+        <div class="r2 fg"><div><label class="fl">Entraxe (m)</label><select id="p-eapt" onchange="buildCalc()"><option value="1">1m</option><option value="1.5" selected>1.5m</option><option value="1.8">1.8m</option></select></div>
+        <div><label class="fl">Prix dé (€)</label><input type="number" id="px-de" value="12" step="0.5" oninput="buildCalc()"></div></div>
+      </div>
+      <div id="sup-dalle" style="display:none"><div class="al ab">Lambourdes sur dalle : pas de support intermédiaire.</div></div>
+      <div id="sup-pieds" style="display:none">
+        <div class="r2 fg"><div><label class="fl">Entraxe (m)</label><select id="p-eapi" onchange="buildCalc()"><option value="1">1m</option><option value="1.2">1.2m</option><option value="1.5" selected>1.5m</option></select></div>
+        <div><label class="fl">Prix pied (€)</label><input type="number" id="px-pied" value="18" step="0.5" oninput="buildCalc()"></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">Lames <span class="badge b4">④</span></div>
+      <div class="r2 fg">
+        <div><label class="fl">Largeur (mm)</label><select id="p-lw" onchange="buildCalc()"><option value="90">90</option><option value="120" selected>120</option><option value="145">145</option><option value="180">180</option></select></div>
+        <div><label class="fl">Écart (mm)</label><input type="number" id="p-lea" value="5" step="1" oninput="buildCalc()"></div>
+      </div>
+      <div class="r2 fg">
+        <div><label class="fl">Long. com. (m)</label><select id="p-llc" onchange="buildCalc()"><option value="3">3m</option><option value="3.6">3.6m</option><option value="4">4m</option><option value="4.8">4.8m</option><option value="5" selected>5m</option><option value="6">6m</option></select></div>
+        <div><label class="fl">Chutes (%)</label><input type="number" id="p-lch" value="10" step="1" oninput="buildCalc()"></div>
+      </div>
+      <div class="r2 fg">
+        <div><label class="fl">Sens de pose</label><select id="p-lsens" onchange="buildCalc()"><option value="H">↔ Longueur</option><option value="V">↕ Largeur</option><option value="D">↗ Diagonale</option></select></div>
+        <div><label class="fl">Prix m² (€ HT)</label><input type="number" id="p-lpx" value="35" step="0.5" oninput="buildCalc()"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">Prix bois (€/m³)</div>
+      <div class="r2">
+        <div><label class="fl">Solives</label><input type="number" id="px-sol" value="520" step="10" oninput="buildCalc()"></div>
+        <div><label class="fl">Porteuses</label><input type="number" id="px-port" value="480" step="10" oninput="buildCalc()"></div>
+      </div>
+    </div>
+
+  </div><!-- end cleft -->
+
+  <!-- DROITE : schéma solivage -->
+  <div class="cright">
+
+    <div id="calc-alert"></div>
+
+    <!-- Stats rapides -->
+    <div class="sg">
+      <div class="ss"><div class="val" id="c-surf">—</div><div class="lbl">Surface nette (m²)</div></div>
+      <div class="ss"><div class="val" id="c-nsol">—</div><div class="lbl">Nb solives</div></div>
+      <div class="ss"><div class="val blue" id="c-nport">—</div><div class="lbl">Nb porteuses</div></div>
+      <div class="ss"><div class="val green" id="c-nsup">—</div><div class="lbl" id="c-suplbl">Supports</div></div>
+    </div>
+
+    <!-- SOLIVAGE VISUEL -->
+    <div>
+      <div class="stabs">
+        <button class="stab on" onclick="switchSch(this,'solivage')">🪵 Solivage sur plan</button>
+        <button class="stab" onclick="switchSch(this,'coupe')">📐 Coupe</button>
+        <button class="stab" onclick="switchSch(this,'lames')">🏠 Lames</button>
+      </div>
+      <div class="scwrap"><canvas id="sc" height="320"></canvas></div>
+    </div>
+
+    <!-- TABLEAU LONGUEURS SOLIVES -->
+    <div class="sol-table-wrap">
+      <div class="sol-table-head">
+        <span>① Longueur réelle de chaque solive</span>
+        <span id="sol-table-info" style="opacity:.7;font-size:.55rem;"></span>
+      </div>
+      <div class="sol-scroll">
+        <table><thead><tr><th>#</th><th>Position</th><th>Longueur nette</th><th>Long. com.</th><th>Chute</th></tr></thead>
+        <tbody id="sol-tbody"></tbody></table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══════════ PAGE 3 : RÉSULTATS ══════════ -->
+<div class="page" id="pg-resultats">
+<div class="res-inner">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px;">
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--wood);">Quantitatif complet</h2>
+    <button class="hbtn go" onclick="window.print()">🖨️ Imprimer / PDF</button>
+  </div>
+
+  <div id="res-alert" style="margin-bottom:12px;"></div>
+
+  <div class="res-grid" id="res-cards"></div>
+
+  <div class="twrap">
+    <div class="thead">📦 Quantitatif détaillé — 4 postes</div>
+    <table><thead><tr><th>Désignation</th><th>Qté</th><th>Unité</th><th style="text-align:right">PU HT</th><th style="text-align:right">Total HT</th></tr></thead>
+    <tbody id="res-tbody"></tbody></table>
+  </div>
+
+  <div class="twrap">
+    <div class="thead">📐 Détail longueurs solives</div>
+    <div style="max-height:300px;overflow-y:auto;">
+    <table><thead><tr><th>#</th><th>Position</th><th>Long. nette</th><th>Long. com.</th><th>Chute</th></tr></thead>
+    <tbody id="res-sol-tbody"></tbody></table>
+    </div>
+  </div>
+
+</div>
+</div>
+
+</div><!-- app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ÉTAT GLOBAL
+// ═══════════════════════════════════════════════════════
+const COLORS=['#7C4D2A','#3D6B35','#3A6EA8','#8B4A8A','#C07830','#2A7A6A','#8A3A3A'];
+let G={
+  zones:[],           // [{id,name,color,pts:[{x,y}],closed,isHole}]
+  activeId:null, drawingId:null,
+  mode:'draw',
+  zoom:80, panX:80, panY:80,
+  dragPt:null, dragCanvas:false, lastMouse:{x:0,y:0},
+  mw:{x:0,y:0},
+  zCnt:0,
+  schView:'solivage',
+  calcData:null
+};
+let dc,dctx,cwrap;
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  document.getElementById('nb-'+name).classList.add('active');
+  if(name==='calculs') buildCalc();
+  if(name==='resultats') buildResultats();
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  dc=document.getElementById('dc');
+  dctx=dc.getContext('2d');
+  cwrap=document.getElementById('cwrap');
+  resize();
+  window.addEventListener('resize',resize);
+  setupEvents();
+  renderZList();
+  redraw();
+  onSupChange();
+});
+function resize(){ dc.width=cwrap.clientWidth; dc.height=cwrap.clientHeight; redraw(); }
+
+// ═══════════════════════════════════════════════════════
+// COORDS
+// ═══════════════════════════════════════════════════════
+const w2c=(x,y)=>({x:G.panX+x*G.zoom,y:G.panY+y*G.zoom});
+const c2w=(cx,cy)=>({x:(cx-G.panX)/G.zoom,y:(cy-G.panY)/G.zoom});
+function snp(wx,wy){
+  if(document.getElementById('snap').value==='0') return {x:wx,y:wy};
+  const s=parseFloat(document.getElementById('gstep').value);
+  return {x:Math.round(wx/s)*s,y:Math.round(wy/s)*s};
+}
+function getMW(e){const r=dc.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return c2w(t.clientX-r.left,t.clientY-r.top);}
+function getMC(e){const r=dc.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};}
+
+// ═══════════════════════════════════════════════════════
+// ZONES
+// ═══════════════════════════════════════════════════════
+function addZone(isHole=false){
+  G.zCnt++;
+  const id=Date.now();
+  G.zones.push({id,name:(isHole?'Découpe ':'Zone ')+G.zCnt,color:isHole?'#C04040':COLORS[(G.zCnt-1)%COLORS.length],pts:[],closed:false,isHole});
+  G.activeId=id; G.drawingId=id;
+  setMode('draw'); renderZList(); redraw();
+}
+function addRect(){
+  G.zCnt++;
+  const id=Date.now();
+  const c=c2w(dc.width/2,dc.height/2);
+  const ox=parseFloat((c.x-3).toFixed(2)),oy=parseFloat((c.y-2).toFixed(2));
+  G.zones.push({id,name:'Zone '+G.zCnt,color:COLORS[(G.zCnt-1)%COLORS.length],pts:[{x:ox,y:oy},{x:ox+6,y:oy},{x:ox+6,y:oy+4},{x:ox,y:oy+4}],closed:true,isHole:false});
+  G.activeId=id; G.drawingId=null;
+  renderZList(); redraw(); updateSumm();
+}
+function delZone(id){
+  G.zones=G.zones.filter(z=>z.id!==id);
+  if(G.activeId===id) G.activeId=G.zones.length?G.zones[G.zones.length-1].id:null;
+  if(G.drawingId===id) G.drawingId=null;
+  renderZList(); redraw(); updateSumm();
+}
+function selZone(id){
+  G.activeId=id;
+  const z=G.zones.find(z=>z.id===id);
+  if(z&&!z.closed) G.drawingId=id; else G.drawingId=null;
+  renderZList(); redraw();
+}
+function closeZone(){
+  const z=G.zones.find(z=>z.id===G.drawingId);
+  if(!z||z.pts.length<3){alert('Au moins 3 points !');return;}
+  z.closed=true; G.drawingId=null;
+  renderZList(); redraw(); updateSumm();
+}
+function undoPt(){const z=G.zones.find(z=>z.id===G.drawingId);if(z&&!z.closed){z.pts.pop();redraw();}}
+function resetAll(){if(!confirm('Tout effacer ?'))return;G.zones=[];G.activeId=null;G.drawingId=null;G.zCnt=0;renderZList();redraw();updateSumm();}
+function renameZ(id,e){e.stopPropagation();const z=G.zones.find(z=>z.id===id);if(!z)return;const n=prompt('Nom :',z.name);if(n&&n.trim()){z.name=n.trim();renderZList();redraw();}}
+function reopenZ(id,e){e.stopPropagation();const z=G.zones.find(z=>z.id===id);if(!z)return;z.closed=false;G.drawingId=id;G.activeId=id;setMode('draw');renderZList();redraw();}
+function toggleHole(id,e){e.stopPropagation();const z=G.zones.find(z=>z.id===id);if(!z)return;z.isHole=!z.isHole;z.color=z.isHole?'#C04040':COLORS[(G.zCnt-1)%COLORS.length];renderZList();redraw();updateSumm();}
+
+function renderZList(){
+  const el=document.getElementById('zlist');
+  if(!G.zones.length){el.innerHTML='<div class="notice">Cliquez sur "Nouvelle forme" puis dessinez votre terrasse point par point.</div>';return;}
+  el.innerHTML=G.zones.map(z=>{
+    const a=z.closed?polyArea(z.pts).toFixed(2)+' m²':'—';
+    return `<div class="zcard ${z.id===G.activeId?'za':''} ${z.id===G.drawingId?'zd':''}" onclick="selZone(${z.id})">
+      <div class="zh"><div class="zdot" style="background:${z.color}"></div>
+      <div class="zn">${z.name}${z.isHole?' 🕳️':''}</div><div class="zarea">${a}</div></div>
+      <div class="zpts">${z.pts.length} pt(s) · ${z.closed?'✅ Fermée':z.id===G.drawingId?'✏️ En cours':'⚠️ Ouverte'}</div>
+      <div class="zacts">
+        <button class="zb" onclick="renameZ(${z.id},event)">✏</button>
+        <button class="zb" onclick="toggleHole(${z.id},event)">${z.isHole?'→ Pleine':'✂️ Découpe'}</button>
+        ${z.closed?`<button class="zb" onclick="reopenZ(${z.id},event)">↩</button>`:''}
+        <button class="zb del" onclick="event.stopPropagation();delZone(${z.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateSumm(){
+  const full=G.zones.filter(z=>z.closed&&!z.isHole&&z.pts.length>=3);
+  const holes=G.zones.filter(z=>z.closed&&z.isHole&&z.pts.length>=3);
+  const brute=full.reduce((s,z)=>s+polyArea(z.pts),0);
+  const decoupe=holes.reduce((s,z)=>s+polyArea(z.pts),0);
+  const nette=Math.max(0,brute-decoupe);
+  document.getElementById('dsumm').innerHTML=
+    `Formes : <b>${full.length}</b><br>Découpes : <b>${holes.length}</b><br>Surface brute : <b>${brute.toFixed(2)} m²</b><br>Surface nette : <b>${nette.toFixed(2)} m²</b>`;
+  document.getElementById('dinfo').textContent=
+    G.drawingId?'✏️ '+G.zones.find(z=>z.id===G.drawingId)?.name:
+    full.length+' forme(s) · '+nette.toFixed(2)+' m²';
+}
+
+// ═══════════════════════════════════════════════════════
+// MODE + EVENTS
+// ═══════════════════════════════════════════════════════
+function setMode(m){
+  G.mode=m;
+  ['draw','move'].forEach(t=>{const b=document.getElementById('t-'+t);if(b)b.classList.toggle('on',t===m);});
+  dc.style.cursor=m==='draw'?'crosshair':'default';
+  document.getElementById('cinfo').textContent=m==='draw'?
+    'Cliquez pour poser des points · Double-clic ou ✓ pour fermer':'Glissez les points pour les ajuster';
+}
+
+function setupEvents(){
+  let lc=0;
+  dc.addEventListener('click',e=>{
+    const now=Date.now();
+    if(now-lc<280){if(G.mode==='draw'&&G.drawingId)closeZone();lc=0;return;}
+    lc=now;
+    if(G.mode==='draw')onDcClick(e);
+  });
+  dc.addEventListener('mousemove',e=>{
+    const c=getMC(e),w=c2w(c.x,c.y),s=snp(w.x,w.y);
+    G.mw=s;
+    document.getElementById('ccoords').textContent=`x=${s.x.toFixed(2)}m  y=${s.y.toFixed(2)}m`;
+    if(G.dragCanvas){G.panX+=c.x-G.lastMouse.x;G.panY+=c.y-G.lastMouse.y;G.lastMouse=c;redraw();return;}
+    if(G.dragPt){const z=G.zones.find(z=>z.id===G.dragPt.zid);if(z){z.pts[G.dragPt.i]=s;updateSumm();}}
+    redraw();
+  });
+  dc.addEventListener('mousedown',e=>{
+    if(G.mode==='move'){
+      const c=getMC(e);
+      for(const z of G.zones)for(let i=0;i<z.pts.length;i++){
+        const p=w2c(z.pts[i].x,z.pts[i].y);
+        if(Math.hypot(p.x-c.x,p.y-c.y)<10){G.dragPt={zid:z.id,i};G.activeId=z.id;renderZList();return;}
+      }
+    }
+    G.dragCanvas=true;G.lastMouse=getMC(e);
+  });
+  dc.addEventListener('mouseup',()=>{G.dragCanvas=false;G.dragPt=null;});
+  dc.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const c=getMC(e),wb=c2w(c.x,c.y),f=e.deltaY<0?1.12:.88;
+    G.zoom=Math.max(15,Math.min(400,G.zoom*f));
+    const wa=c2w(c.x,c.y);G.panX+=(wa.x-wb.x)*G.zoom;G.panY+=(wa.y-wb.y)*G.zoom;
+    redraw();
+  },{passive:false});
+  let ltd=0;
+  dc.addEventListener('touchstart',e=>{
+    if(e.touches.length===1){if(G.mode==='draw'){onDcClick(e.touches[0]);return;}G.dragCanvas=true;G.lastMouse=getMC(e);}
+    else if(e.touches.length===2) ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  },{passive:true});
+  dc.addEventListener('touchmove',e=>{
+    if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(ltd)G.zoom=Math.max(15,Math.min(400,G.zoom*d/ltd));ltd=d;redraw();return;}
+    if(G.dragCanvas){const c=getMC(e);G.panX+=c.x-G.lastMouse.x;G.panY+=c.y-G.lastMouse.y;G.lastMouse=c;redraw();}
+  },{passive:true});
+  dc.addEventListener('touchend',()=>{G.dragCanvas=false;G.dragPt=null;});
+}
+
+function onDcClick(e){
+  if(!G.drawingId)addZone();
+  const w=getMW(e),s=snp(w.x,w.y);
+  const z=G.zones.find(z=>z.id===G.drawingId);
+  if(!z||z.closed)return;
+  if(z.pts.length>=3){const f=z.pts[0];if(Math.abs(s.x-f.x)<0.3&&Math.abs(s.y-f.y)<0.3){closeZone();return;}}
+  z.pts.push(s);redraw();updateSumm();
+}
+function resetView(){
+  const all=G.zones.flatMap(z=>z.pts);
+  if(!all.length){G.panX=80;G.panY=80;G.zoom=80;redraw();return;}
+  let mnX=Infinity,mxX=-Infinity,mnY=Infinity,mxY=-Infinity;
+  all.forEach(p=>{mnX=Math.min(mnX,p.x);mxX=Math.max(mxX,p.x);mnY=Math.min(mnY,p.y);mxY=Math.max(mxY,p.y);});
+  const W=dc.width,H=dc.height;
+  G.zoom=Math.min((W-100)/(mxX-mnX||1),(H-100)/(mxY-mnY||1),200);
+  G.panX=(W-(mxX-mnX)*G.zoom)/2-mnX*G.zoom;
+  G.panY=(H-(mxY-mnY)*G.zoom)/2-mnY*G.zoom;
+  redraw();
+}
+
+// ═══════════════════════════════════════════════════════
+// DRAW CANVAS DESSIN
+// ═══════════════════════════════════════════════════════
+function redraw(){
+  const W=dc.width,H=dc.height;
+  dctx.clearRect(0,0,W,H);
+  dctx.fillStyle='#EDE6DC';dctx.fillRect(0,0,W,H);
+  drawGrid(dctx,W,H,G.zoom,G.panX,G.panY);
+  G.zones.forEach(z=>drawZoneDC(dctx,z));
+  // Règle
+  drawRuler(dctx,W,H,G.zoom);
+}
+
+function drawGrid(c,W,H,zoom,panX,panY){
+  const st=parseFloat(document.getElementById('gstep').value)*zoom;
+  const sx=((panX%st)+st)%st,sy=((panY%st)+st)%st;
+  c.strokeStyle='rgba(150,110,70,.09)';c.lineWidth=.5;
+  for(let x=sx;x<W;x+=st){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+  for(let y=sy;y<H;y+=st){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+  const ms=zoom,msx=((panX%ms)+ms)%ms,msy=((panY%ms)+ms)%ms;
+  c.strokeStyle='rgba(120,80,40,.17)';c.lineWidth=1;
+  for(let x=msx;x<W;x+=ms){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+  for(let y=msy;y<H;y+=ms){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+  c.strokeStyle='rgba(90,50,15,.35)';c.lineWidth=1.5;
+  if(panX>0&&panX<W){c.beginPath();c.moveTo(panX,0);c.lineTo(panX,H);c.stroke();}
+  if(panY>0&&panY<H){c.beginPath();c.moveTo(0,panY);c.lineTo(W,panY);c.stroke();}
+  c.fillStyle='rgba(90,55,25,.38)';c.font='9px JetBrains Mono,monospace';
+  c.textAlign='center';
+  for(let x=msx;x<W;x+=ms){const v=Math.round((x-panX)/zoom);if(v)c.fillText(v+'m',x,Math.min(panY-3,H-12));}
+  c.textAlign='right';
+  for(let y=msy;y<H;y+=ms){const v=Math.round((y-panY)/zoom);if(v)c.fillText(v+'m',Math.max(panX-4,28),y+3);}
+}
+
+function drawZoneDC(c,z){
+  if(!z.pts.length)return;
+  const isA=z.id===G.activeId,isD=z.id===G.drawingId;
+  const col=z.color;
+  // Fill
+  if(z.closed&&z.pts.length>=3){
+    c.beginPath();z.pts.forEach((p,i)=>{const q=w2c(p.x,p.y);i===0?c.moveTo(q.x,q.y):c.lineTo(q.x,q.y);});c.closePath();
+    c.fillStyle=z.isHole?'rgba(192,64,64,.18)':col+(isA?'28':'18');c.fill();
+    // Hachures lames
+    if(!z.isHole&&G.zoom>20){
+      c.save();c.clip();
+      const b=getBB(z.pts);
+      const pas=(parseInt(document.getElementById('p-lw').value||120)+parseInt(document.getElementById('p-lea').value||5))/1000*G.zoom;
+      c.strokeStyle=col+'40';c.lineWidth=Math.max(pas*.55,1);
+      for(let y=b.mnY*G.zoom+G.panY;y<b.mxY*G.zoom+G.panY+pas;y+=pas){
+        c.beginPath();c.moveTo(b.mnX*G.zoom+G.panX,y);c.lineTo(b.mxX*G.zoom+G.panX,y);c.stroke();
+      }
+      c.restore();
+    }
+  }
+  // Contour
+  c.beginPath();z.pts.forEach((p,i)=>{const q=w2c(p.x,p.y);i===0?c.moveTo(q.x,q.y):c.lineTo(q.x,q.y);});
+  if(z.closed)c.closePath();
+  c.strokeStyle=isA?col:col+'AA';c.lineWidth=isA?2.5:1.8;
+  c.setLineDash(z.closed?[]:[6,4]);c.stroke();c.setLineDash([]);
+  // Ligne cursor
+  if(isD&&!z.closed&&z.pts.length){
+    const l=z.pts[z.pts.length-1],lc=w2c(l.x,l.y),mc=w2c(G.mw.x,G.mw.y);
+    c.beginPath();c.moveTo(lc.x,lc.y);c.lineTo(mc.x,mc.y);
+    c.strokeStyle=col+'60';c.lineWidth=1.5;c.setLineDash([4,4]);c.stroke();c.setLineDash([]);
+    c.beginPath();c.arc(mc.x,mc.y,5,0,Math.PI*2);c.fillStyle=col+'99';c.fill();
+  }
+  // Points
+  z.pts.forEach((p,i)=>{
+    const q=w2c(p.x,p.y),first=i===0;
+    c.beginPath();c.arc(q.x,q.y,first&&isD?8:5,0,Math.PI*2);
+    c.fillStyle=isA?col:col+'88';c.fill();
+    c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();
+    if(isA&&G.zoom>50){c.fillStyle='#fff';c.font='bold 8px JetBrains Mono,monospace';c.textAlign='center';c.fillText(i+1,q.x,q.y+3);}
+  });
+  // Cotations sur les côtés si actif+fermé
+  if(isA&&z.closed&&G.zoom>45)drawDims(c,z,col);
+  // Label centre
+  if(z.closed&&z.pts.length>=3){
+    const cx=z.pts.reduce((s,p)=>s+p.x,0)/z.pts.length;
+    const cy=z.pts.reduce((s,p)=>s+p.y,0)/z.pts.length;
+    const q=w2c(cx,cy);
+    c.fillStyle=col;c.font=`bold ${Math.max(10,G.zoom/6)}px Outfit,sans-serif`;c.textAlign='center';
+    c.fillText(z.name,q.x,q.y-(z.isHole?0:2));
+    if(!z.isHole){c.font=`${Math.max(9,G.zoom/8)}px JetBrains Mono,monospace`;c.fillStyle=col+'BB';c.fillText(polyArea(z.pts).toFixed(2)+' m²',q.x,q.y+Math.max(12,G.zoom/6));}
+  }
+}
+
+function drawDims(c,z,col){
+  z.pts.forEach((p,i)=>{
+    const next=z.pts[(i+1)%z.pts.length];
+    const len=Math.hypot(next.x-p.x,next.y-p.y);if(len<.05)return;
+    const mc=w2c((p.x+next.x)/2,(p.y+next.y)/2);
+    const ang=Math.atan2(next.y-p.y,next.x-p.x);
+    c.save();c.translate(mc.x-Math.sin(ang)*14,mc.y+Math.cos(ang)*14);
+    if(Math.abs(ang)>Math.PI/2)c.rotate(ang+Math.PI);else c.rotate(ang);
+    c.fillStyle='rgba(255,255,255,.88)';c.fillRect(-22,-10,44,13);
+    c.fillStyle=col;c.font='bold 9px JetBrains Mono,monospace';c.textAlign='center';
+    c.fillText(len.toFixed(2)+'m',0,0);c.restore();
+  });
+}
+
+function drawRuler(c,W,H,zoom){
+  const ry=H-14,rm=Math.min(Math.max(Math.round(140/zoom),1),10),rpx=rm*zoom,rx=12;
+  c.fillStyle='rgba(255,255,255,.82)';c.fillRect(rx-2,ry-9,rpx+4,14);
+  c.strokeStyle='rgba(80,45,12,.7)';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(rx,ry);c.lineTo(rx+rpx,ry);c.stroke();
+  [0,rpx].forEach(d=>{c.beginPath();c.moveTo(rx+d,ry-5);c.lineTo(rx+d,ry+2);c.stroke();});
+  c.fillStyle='rgba(60,30,5,.8)';c.font='bold 8px JetBrains Mono,monospace';c.textAlign='center';
+  c.fillText(rm+'m',rx+rpx/2,ry-1);
+}
+
+// ═══════════════════════════════════════════════════════
+// GÉOMÉTRIE
+// ═══════════════════════════════════════════════════════
+function polyArea(pts){let a=0;for(let i=0;i<pts.length;i++){const j=(i+1)%pts.length;a+=pts[i].x*pts[j].y-pts[j].x*pts[i].y;}return Math.abs(a)/2;}
+function getBB(pts){let mnX=Infinity,mxX=-Infinity,mnY=Infinity,mxY=-Infinity;pts.forEach(p=>{mnX=Math.min(mnX,p.x);mxX=Math.max(mxX,p.x);mnY=Math.min(mnY,p.y);mxY=Math.max(mxY,p.y);});return{mnX,mxX,mnY,mxY};}
+function parseSec(s){const p=s.split('x').map(Number);return{b:p[0]||75,h:p[1]||175};}
+
+// Point dans polygone (ray casting)
+function ptInPoly(px,py,pts){
+  let inside=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const xi=pts[i].x,yi=pts[i].y,xj=pts[j].x,yj=pts[j].y;
+    if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi)) inside=!inside;
+  }
+  return inside;
+}
+
+// Intersection segment [p1,p2] avec ligne horizontale y=Y → retourne x ou null
+function segHitY(p1,p2,Y){
+  if((p1.y<=Y&&p2.y>Y)||(p2.y<=Y&&p1.y>Y)){
+    return p1.x+(Y-p1.y)*(p2.x-p1.x)/(p2.y-p1.y);
+  }
+  return null;
+}
+// Intersection segment [p1,p2] avec ligne verticale x=X → retourne y ou null
+function segHitX(p1,p2,X){
+  if((p1.x<=X&&p2.x>X)||(p2.x<=X&&p1.x>X)){
+    return p1.y+(X-p1.x)*(p2.y-p1.y)/(p2.x-p1.x);
+  }
+  return null;
+}
+
+// Clipping d'un segment horizontal [x1,x2] à y=Y contre tous les polygones pleins (soustraction des trous)
+// Retourne une liste de segments [{x1,x2}] à l'intérieur des formes pleines et hors des trous
+function clipSolive(y, fullZones, holeZones, extraDeb){
+  // Pour chaque forme pleine, trouver les intersections avec y
+  let segments=[];
+  fullZones.forEach(z=>{
+    const xs=[];
+    for(let i=0;i<z.pts.length;i++){
+      const x=segHitY(z.pts[i],z.pts[(i+1)%z.pts.length],y);
+      if(x!==null) xs.push(x);
+    }
+    xs.sort((a,b)=>a-b);
+    for(let i=0;i+1<xs.length;i+=2) segments.push({x1:xs[i]-extraDeb,x2:xs[i+1]+extraDeb});
+  });
+  // Soustraire les trous
+  holeZones.forEach(hz=>{
+    const hxs=[];
+    for(let i=0;i<hz.pts.length;i++){
+      const x=segHitY(hz.pts[i],hz.pts[(i+1)%hz.pts.length],y);
+      if(x!==null) hxs.push(x);
+    }
+    hxs.sort((a,b)=>a-b);
+    for(let hi=0;hi+1<hxs.length;hi+=2){
+      const hx1=hxs[hi],hx2=hxs[hi+1];
+      const newSegs=[];
+      segments.forEach(s=>{
+        if(hx2<=s.x1||hx1>=s.x2){newSegs.push(s);}
+        else{
+          if(s.x1<hx1) newSegs.push({x1:s.x1,x2:hx1});
+          if(s.x2>hx2) newSegs.push({x1:hx2,x2:s.x2});
+        }
+      });
+      segments=newSegs;
+    }
+  });
+  return segments.filter(s=>s.x2-s.x1>0.01);
+}
+
+// Version verticale
+function clipSoliveV(x, fullZones, holeZones, extraDeb){
+  let segments=[];
+  fullZones.forEach(z=>{
+    const ys=[];
+    for(let i=0;i<z.pts.length;i++){
+      const y=segHitX(z.pts[i],z.pts[(i+1)%z.pts.length],x);
+      if(y!==null) ys.push(y);
+    }
+    ys.sort((a,b)=>a-b);
+    for(let i=0;i+1<ys.length;i+=2) segments.push({x1:ys[i]-extraDeb,x2:ys[i+1]+extraDeb});
+  });
+  holeZones.forEach(hz=>{
+    const hys=[];
+    for(let i=0;i<hz.pts.length;i++){
+      const y=segHitX(hz.pts[i],hz.pts[(i+1)%hz.pts.length],x);
+      if(y!==null) hys.push(y);
+    }
+    hys.sort((a,b)=>a-b);
+    for(let hi=0;hi+1<hys.length;hi+=2){
+      const hy1=hys[hi],hy2=hys[hi+1];
+      const newSegs=[];
+      segments.forEach(s=>{
+        if(hy2<=s.x1||hy1>=s.x2){newSegs.push(s);}
+        else{if(s.x1<hy1)newSegs.push({x1:s.x1,x2:hy1});if(s.x2>hy2)newSegs.push({x1:hy2,x2:s.x2});}
+      });
+      segments=newSegs;
+    }
+  });
+  return segments.filter(s=>s.x2-s.x1>0.01);
+}
+
+// ═══════════════════════════════════════════════════════
+// CALCUL SOLIVAGE — CŒUR DU MÉTIER
+// ═══════════════════════════════════════════════════════
+function calcSolivage(){
+  const full=G.zones.filter(z=>z.closed&&!z.isHole&&z.pts.length>=3);
+  const holes=G.zones.filter(z=>z.closed&&z.isHole&&z.pts.length>=3);
+  if(!full.length) return null;
+
+  const surfBrute=full.reduce((s,z)=>s+polyArea(z.pts),0);
+  const surfDecoupe=holes.reduce((s,z)=>s+polyArea(z.pts),0);
+  const surfNette=Math.max(0,surfBrute-surfDecoupe);
+
+  // Paramètres
+  const sens=document.getElementById('p-sens').value;
+  const eaV=document.getElementById('p-ea').value;
+  const ea=(eaV==='custom'?parseFloat(document.getElementById('p-ea-val').value)||50:parseFloat(eaV))/100;
+  const deb=parseFloat(document.getElementById('p-deb').value)||0;
+  const lc=parseFloat(document.getElementById('p-lc').value)||5;
+  const ch=(parseFloat(document.getElementById('p-ch').value)||10)/100;
+  const rive=parseInt(document.getElementById('p-rive').value);
+  const secV=document.getElementById('p-sec').value;
+  const secRaw=secV==='custom'?document.getElementById('p-sec-val').value:secV;
+  const sec=parseSec(secRaw);
+
+  // Bounding box globale
+  const allPts=full.flatMap(z=>z.pts);
+  const bb=getBB(allPts);
+
+  // Générer les solives avec leur longueur réelle par découpe de forme
+  const solives=[]; // [{pos, segs:[{x1,x2}], label}]
+
+  if(sens==='H'){
+    // Solives horizontales, on balaye en Y
+    let positions=[];
+    let y=bb.mnY;
+    while(y<=bb.mxY+ea/2){positions.push(parseFloat(y.toFixed(4)));y+=ea;}
+    // Ajouter rives
+    if(rive>0){
+      for(let r=1;r<=rive;r++){
+        positions.unshift(parseFloat((bb.mnY-r*0.005).toFixed(4)));
+        positions.push(parseFloat((bb.mxY+r*0.005).toFixed(4)));
+      }
+    }
+    positions.sort((a,b)=>a-b);
+    positions.forEach((ypos,idx)=>{
+      const segs=clipSolive(ypos,full,holes,deb);
+      if(segs.length) solives.push({idx:idx+1,pos:ypos,axis:'y',segs,isRive:rive>0&&(idx<rive||idx>=positions.length-rive)});
+    });
+  } else {
+    // Solives verticales, on balaye en X
+    let positions=[];
+    let x=bb.mnX;
+    while(x<=bb.mxX+ea/2){positions.push(parseFloat(x.toFixed(4)));x+=ea;}
+    if(rive>0){
+      for(let r=1;r<=rive;r++){
+        positions.unshift(parseFloat((bb.mnX-r*0.005).toFixed(4)));
+        positions.push(parseFloat((bb.mxX+r*0.005).toFixed(4)));
+      }
+    }
+    positions.sort((a,b)=>a-b);
+    positions.forEach((xpos,idx)=>{
+      const segs=clipSoliveV(xpos,full,holes,deb);
+      if(segs.length) solives.push({idx:idx+1,pos:xpos,axis:'x',segs,isRive:rive>0&&(idx<rive||idx>=positions.length-rive)});
+    });
+  }
+
+  // Calculer les longueurs nettes et barres commerciales
+  let totalML=0, solDetails=[];
+  solives.forEach((sol,i)=>{
+    sol.segs.forEach((seg,si)=>{
+      const len=parseFloat((seg.x2-seg.x1).toFixed(3));
+      const nbBarres=Math.ceil(len*(1+ch)/lc);
+      const lcReel=nbBarres*lc;
+      const chute=parseFloat((lcReel-len).toFixed(3));
+      totalML+=len*(1+ch);
+      solDetails.push({
+        num:solDetails.length+1,
+        label: sol.segs.length>1?`Solive ${i+1}${String.fromCharCode(97+si)}`:`Solive ${i+1}`,
+        pos:sol.axis==='y'?`y=${sol.pos.toFixed(2)}m`:`x=${sol.pos.toFixed(2)}m`,
+        len,nbBarres,lcReel,chute,isRive:sol.isRive,seg,sol
+      });
+    });
+  });
+
+  const nbBarresTotal=Math.ceil(totalML/lc);
+  const secM2=(sec.b/1000)*(sec.h/1000);
+  const volSol=totalML*secM2;
+  const pxSol=parseFloat(document.getElementById('px-sol').value)||520;
+  const prixSolives=volSol*pxSol;
+
+  // PORTEUSES
+  const portMax=parseFloat(document.getElementById('p-portmax').value)||0;
+  const psecV=document.getElementById('p-psec').value;
+  const psecRaw=psecV==='custom'?document.getElementById('p-psec-val').value:psecV;
+  const psec=parseSec(psecRaw);
+  const plc=parseFloat(document.getElementById('p-plc').value)||5;
+  const pch=(parseFloat(document.getElementById('p-pch').value)||8)/100;
+  const prive=parseInt(document.getElementById('p-prive').value)||0;
+  const typeSup=document.getElementById('p-sup').value;
+
+  let nbPortInter=0,porteeReelle=sens==='H'?bb.mxX-bb.mnX:bb.mxY-bb.mnY;
+  const dim=porteeReelle;
+  const longsPort=[0];
+  if(portMax>0&&typeSup!=='dalle'){
+    const nbt=Math.ceil(dim/portMax);
+    nbPortInter=nbt-1;porteeReelle=dim/nbt;
+    for(let i=1;i<=nbPortInter;i++) longsPort.push(i*porteeReelle);
+  }
+  longsPort.push(dim);
+  const nbPortRive=typeSup==='dalle'?0:(2+prive*2);
+  const nbPort=nbPortInter+nbPortRive;
+  const lPort=sens==='H'?bb.mxY-bb.mnY+2*deb:bb.mxX-bb.mnX+2*deb;
+  const mlPortNet=nbPort*lPort, mlPortBrut=mlPortNet*(1+pch);
+  const barresPort=Math.ceil(mlPortBrut/plc);
+  const psecM2=(psec.b/1000)*(psec.h/1000);
+  const volPort=mlPortBrut*psecM2;
+  const pxPort=parseFloat(document.getElementById('px-port').value)||480;
+  const prixPorteuses=volPort*pxPort;
+
+  // SUPPORTS
+  let nbSup=0,supLabel='Plots',supDetail='',prixSup=0;
+  if(typeSup==='plots'||typeSup==='pieds'){
+    const eaK=typeSup==='plots'?'p-eap':'p-eapi';
+    const pxK=typeSup==='plots'?'px-plot':'px-pied';
+    const eaS=parseFloat(document.getElementById(eaK).value)||1.5;
+    const pxU=parseFloat(document.getElementById(pxK).value)||8;
+    nbSup=(Math.ceil(lPort/eaS)+1)*longsPort.length;
+    supLabel=typeSup==='plots'?'Plots':'Pieds métal.';supDetail='e='+eaS+'m';prixSup=nbSup*pxU;
+  } else if(typeSup==='poteaux'){
+    const eaS=parseFloat(document.getElementById('p-eapt').value)||1.5;
+    const pxD=parseFloat(document.getElementById('px-de').value)||12;
+    nbSup=(Math.ceil(lPort/eaS)+1)*longsPort.length;supLabel='Poteaux+dés';supDetail=document.getElementById('p-scp').value;prixSup=nbSup*pxD;
+  } else {supLabel='Sur dalle';supDetail='fixation directe';}
+
+  // LAMES
+  const lw=parseInt(document.getElementById('p-lw').value)/1000;
+  const lea=parseInt(document.getElementById('p-lea').value)/1000;
+  const lch=(parseFloat(document.getElementById('p-lch').value)||10)/100;
+  const llc=parseFloat(document.getElementById('p-llc').value)||5;
+  const lsens=document.getElementById('p-lsens').value;
+  const lpx=parseFloat(document.getElementById('p-lpx').value)||35;
+  const pas=lw+lea;
+  let dimL=0,dimLame=0;
+  if(lsens==='H'){dimL=bb.mxY-bb.mnY;dimLame=bb.mxX-bb.mnX;}
+  else if(lsens==='V'){dimL=bb.mxX-bb.mnX;dimLame=bb.mxY-bb.mnY;}
+  else{dimL=(bb.mxX-bb.mnX+bb.mxY-bb.mnY)*.75;dimLame=dimL;}
+  const nbLames=Math.ceil(dimL/pas);
+  const mlLamesNet=nbLames*dimLame;
+  const mlLamesBrut=mlLamesNet*(1+lch);
+  const barresLames=Math.ceil(mlLamesBrut/llc);
+  const prixLames=surfNette*lpx;
+
+  const prixOss=prixSolives+prixPorteuses+prixSup;
+  const prixTotal=prixOss+prixLames;
+
+  return {
+    surfBrute,surfDecoupe,surfNette,
+    solives,solDetails,totalML,nbBarresTotal,volSol,prixSolives,pxSol,sec,secRaw,lc,ch,
+    sens,ea,bb,deb,
+    nbPort,nbPortInter,nbPortRive,porteeReelle,lPort,psec,psecRaw,plc,pch,mlPortBrut,barresPort,volPort,prixPorteuses,pxPort,longsPort,portMax,typeSup,
+    nbSup,supLabel,supDetail,prixSup,
+    nbLames,mlLamesBrut,barresLames,llc,prixLames,lpx,lsens,lch,
+    prixOss,prixTotal,
+    full,holes
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// BUILD PAGE CALCULS
+// ═══════════════════════════════════════════════════════
+function buildCalc(){
+  const d=calcSolivage();
+  if(!d){
+    document.getElementById('calc-alert').innerHTML='<div class="al ao">⚠️ Dessinez et fermez au moins une forme dans l\'étape 1.</div>';
+    return;
+  }
+  document.getElementById('calc-alert').innerHTML=
+    d.typeSup==='dalle'?'<div class="al ab">✅ Lambourdes sur dalle.</div>':
+    d.portMax===0?`<div class="al ao">⚠️ Portée libre = ${(d.sens==='H'?d.bb.mxX-d.bb.mnX:d.bb.mxY-d.bb.mnY).toFixed(2)} m — vérifiez la section.</div>`:
+    `<div class="al ag">✅ Portée réelle : ${d.porteeReelle.toFixed(2)} m ≤ ${d.portMax} m — ${d.nbPortInter} porteuse(s) intermédiaire(s).</div>`;
+
+  document.getElementById('c-surf').textContent=d.surfNette.toFixed(2)+' m²';
+  document.getElementById('c-nsol').textContent=d.solDetails.length;
+  document.getElementById('c-nport').textContent=d.typeSup==='dalle'?'—':d.nbPort;
+  document.getElementById('c-nsup').textContent=d.typeSup==='dalle'?'—':d.nbSup;
+  document.getElementById('c-suplbl').textContent=d.supLabel;
+
+  // Tableau longueurs solives
+  const lc=parseFloat(document.getElementById('p-lc').value)||5;
+  document.getElementById('sol-table-info').textContent=`${d.solDetails.length} solives · ${d.totalML.toFixed(1)} ml total`;
+  document.getElementById('sol-tbody').innerHTML=d.solDetails.map(s=>
+    `<tr ${s.isRive?'style="background:rgba(193,127,62,.08)"':''}>
+      <td style="color:var(--txts)">${s.num}</td>
+      <td style="color:var(--txts);font-size:.7rem">${s.pos}</td>
+      <td class="r">${s.len.toFixed(3)} m</td>
+      <td class="rb">${s.nbBarres}×${lc}m</td>
+      <td style="color:var(--txtm);font-size:.7rem;text-align:right">${s.chute.toFixed(2)}m chute</td>
+    </tr>`
+  ).join('');
+
+  G.calcData=d;
+  drawSch(d);
+}
+
+function switchSch(btn,name){
+  G.schView=name;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  if(G.calcData) drawSch(G.calcData);
+}
+function onSupChange(){
+  ['plots','poteaux','dalle','pieds'].forEach(t=>document.getElementById('sup-'+t).style.display='none');
+  document.getElementById('sup-'+document.getElementById('p-sup').value).style.display='block';
+  buildCalc();
+}
+function toggleV(selId,divId,val){document.getElementById(divId).style.display=document.getElementById(selId).value===val?'block':'none';}
+
+// ═══════════════════════════════════════════════════════
+// SCHÉMA SOLIVAGE — sur la vraie forme
+// ═══════════════════════════════════════════════════════
+function drawSch(d){
+  const sc=document.getElementById('sc');
+  const dpr=window.devicePixelRatio||1;
+  const W=sc.offsetWidth; const H=320;
+  sc.width=W*dpr;sc.height=H*dpr;sc.style.height=H+'px';
+  const c=sc.getContext('2d');
+  c.scale(dpr,dpr);
+  c.fillStyle='#1A1108';c.fillRect(0,0,W,H);
+
+  if(G.schView==='solivage') schSolivage(c,W,H,d);
+  else if(G.schView==='coupe') schCoupe(c,W,H,d);
+  else schLames(c,W,H,d);
+}
+
+function schSolivage(c,W,H,d){
+  const pad={t:28,b:28,l:38,r:14};
+  const dW=W-pad.l-pad.r,dH=H-pad.t-pad.b;
+  const bb=d.bb;
+  const sc=Math.min(dW/(bb.mxX-bb.mnX||1),dH/(bb.mxY-bb.mnY||1));
+  const ox=pad.l+(dW-(bb.mxX-bb.mnX)*sc)/2,oy=pad.t+(dH-(bb.mxY-bb.mnY)*sc)/2;
+  const tx=x=>ox+(x-bb.mnX)*sc, ty=y=>oy+(y-bb.mnY)*sc;
+
+  // Formes pleines (fond)
+  d.full.forEach(z=>{
+    c.beginPath();z.pts.forEach((p,i)=>i===0?c.moveTo(tx(p.x),ty(p.y)):c.lineTo(tx(p.x),ty(p.y)));c.closePath();
+    c.fillStyle='rgba(193,127,62,.12)';c.fill();
+    c.strokeStyle='rgba(193,127,62,.5)';c.lineWidth=1.5;c.stroke();
+  });
+  // Trous (découpes)
+  d.holes.forEach(z=>{
+    c.beginPath();z.pts.forEach((p,i)=>i===0?c.moveTo(tx(p.x),ty(p.y)):c.lineTo(tx(p.x),ty(p.y)));c.closePath();
+    c.fillStyle='rgba(192,64,64,.25)';c.fill();
+    c.strokeStyle='rgba(192,64,64,.6)';c.lineWidth=1.5;c.setLineDash([4,3]);c.stroke();c.setLineDash([]);
+    // Label trou
+    const cx=z.pts.reduce((s,p)=>s+p.x,0)/z.pts.length;
+    const cy=z.pts.reduce((s,p)=>s+p.y,0)/z.pts.length;
+    c.fillStyle='rgba(192,64,64,.8)';c.font='bold 9px Outfit,sans-serif';c.textAlign='center';
+    c.fillText('✂️ '+z.name,tx(cx),ty(cy));
+  });
+
+  // ② Porteuses (lignes parallèles aux solives, dans l'autre sens)
+  if(d.typeSup!=='dalle'){
+    d.longsPort.forEach(pos=>{
+      if(d.sens==='H'){
+        // Porteuses verticales (x fixé)
+        const px=tx(bb.mnX+pos);
+        const pw=Math.max((d.psec.b/1000)*sc,4);
+        c.fillStyle='#2A5A9ADD';c.fillRect(px-pw/2,oy,pw,(bb.mxY-bb.mnY)*sc);
+        c.strokeStyle='#4A8EC4';c.lineWidth=1;c.strokeRect(px-pw/2,oy,pw,(bb.mxY-bb.mnY)*sc);
+      } else {
+        const py=ty(bb.mnY+pos);
+        const pw=Math.max((d.psec.b/1000)*sc,4);
+        c.fillStyle='#2A5A9ADD';c.fillRect(ox,py-pw/2,(bb.mxX-bb.mnX)*sc,pw);
+        c.strokeStyle='#4A8EC4';c.lineWidth=1;c.strokeRect(ox,py-pw/2,(bb.mxX-bb.mnX)*sc,pw);
+      }
+    });
+  }
+
+  // ① Solives — tracées segment par segment sur la vraie forme
+  d.solives.forEach(sol=>{
+    sol.segs.forEach(seg=>{
+      let x1c,y1c,x2c,y2c;
+      if(sol.axis==='y'){x1c=tx(seg.x1);y1c=ty(sol.pos);x2c=tx(seg.x2);y2c=ty(sol.pos);}
+      else{x1c=tx(sol.pos);y1c=ty(seg.x1);x2c=tx(sol.pos);y2c=ty(seg.x2);}
+      const sw=Math.max((d.sec.b/1000)*sc,2.5);
+      c.strokeStyle=sol.isRive?'#E8A85A':'#C49A50';
+      c.lineWidth=sw;
+      c.beginPath();c.moveTo(x1c,y1c);c.lineTo(x2c,y2c);c.stroke();
+      // Petits capuchons aux extrémités
+      c.fillStyle=sol.isRive?'#E8A85A':'#C49A50';
+      c.beginPath();c.arc(x1c,y1c,sw/2+0.5,0,Math.PI*2);c.fill();
+      c.beginPath();c.arc(x2c,y2c,sw/2+0.5,0,Math.PI*2);c.fill();
+    });
+  });
+
+  // Cotation entraxe
+  if(d.solives.length>=2){
+    const s0=d.solives[0],s1=d.solives[1];
+    const p0=d.sens==='H'?ty(s0.pos):tx(s0.pos);
+    const p1=d.sens==='H'?ty(s1.pos):tx(s1.pos);
+    const eaLabel=Math.abs(s1.pos-s0.pos).toFixed(2)+'m';
+    if(d.sens==='H'){
+      const xCote=pad.l+4;
+      c.strokeStyle='rgba(196,154,80,.7)';c.lineWidth=1;c.setLineDash([2,3]);
+      c.beginPath();c.moveTo(xCote,p0);c.lineTo(xCote,p1);c.stroke();c.setLineDash([]);
+      c.fillStyle='#C49A50';c.font='bold 8px JetBrains Mono,monospace';c.textAlign='center';c.save();
+      c.translate(xCote-10,(p0+p1)/2);c.rotate(-Math.PI/2);c.fillText('e='+eaLabel,0,0);c.restore();
+    } else {
+      const yCote=oy-10;
+      c.strokeStyle='rgba(196,154,80,.7)';c.lineWidth=1;c.setLineDash([2,3]);
+      c.beginPath();c.moveTo(p0,yCote);c.lineTo(p1,yCote);c.stroke();c.setLineDash([]);
+      c.fillStyle='#C49A50';c.font='bold 8px JetBrains Mono,monospace';c.textAlign='center';
+      c.fillText('e='+eaLabel,(p0+p1)/2,yCote-3);
+    }
+  }
+
+  // Cotations globales
+  c.fillStyle='rgba(200,170,130,.8)';c.font='bold 9px JetBrains Mono,monospace';c.textAlign='center';
+  c.fillText(`${(bb.mxX-bb.mnX).toFixed(2)} m`,ox+(bb.mxX-bb.mnX)*sc/2,pad.t-8);
+  c.save();c.translate(pad.l-12,oy+(bb.mxY-bb.mnY)*sc/2);c.rotate(-Math.PI/2);
+  c.fillText(`${(bb.mxY-bb.mnY).toFixed(2)} m`,0,0);c.restore();
+
+  // Légende
+  const leg=[['#C49A50','Solives'],['#4A8EC4','Porteuses'],['rgba(192,64,64,.7)','Découpes']];
+  let lx=pad.l;
+  leg.forEach(([col,lab])=>{
+    c.fillStyle=col;c.fillRect(lx,H-12,9,9);
+    c.fillStyle='rgba(200,175,140,.8)';c.font='8px JetBrains Mono,monospace';c.textAlign='left';
+    c.fillText(lab,lx+11,H-4);lx+=75;
+  });
+  c.fillStyle='rgba(200,175,140,.6)';c.textAlign='right';
+  c.fillText(`${d.solDetails.length} solives · surf. nette ${d.surfNette.toFixed(2)} m²`,W-pad.r,H-4);
+}
+
+function schCoupe(c,W,H,d){
+  const pad={t:30,b:36,l:14,r:14};
+  const dW=W-pad.l-pad.r,dH=H-pad.t-pad.b;
+  const dimH=d.sens==='H'?d.bb.mxX-d.bb.mnX:d.bb.mxY-d.bb.mnY;
+  const sc=Math.min(dW/dimH,60);
+  const ox=pad.l+(dW-dimH*sc)/2;
+  const yG=pad.t+dH*.8;
+  const hSup=dH*.22,hP=Math.max((d.psec.h/1000)*sc*2,14),hS=Math.max((d.sec.h/1000)*sc*2,10);
+  const yP=yG-hSup-hP,yS=yP-hS-3;
+
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(pad.l,yG,dW,H-yG-pad.b);
+  c.strokeStyle='rgba(255,255,255,.15)';c.lineWidth=1;
+  c.beginPath();c.moveTo(pad.l,yG);c.lineTo(W-pad.r,yG);c.stroke();
+  c.fillStyle='#4A3A30';c.font='9px JetBrains Mono,monospace';c.textAlign='left';c.fillText('SOL',pad.l+4,yG+14);
+
+  if(d.typeSup!=='dalle'){
+    d.longsPort.forEach(pos=>{
+      const px=ox+pos*sc,pw=Math.max((d.psec.b/1000)*sc*2,9);
+      if(d.typeSup==='poteaux'){
+        c.fillStyle='#2A5A30';c.fillRect(px-5,yG-hSup,10,hSup);
+        c.strokeStyle='#5A9E6F';c.lineWidth=1;c.strokeRect(px-5,yG-hSup,10,hSup);
+        c.fillStyle='#7A8A90';c.fillRect(px-13,yG,26,10);
+      } else {
+        c.fillStyle='#2A7A50';
+        c.beginPath();c.moveTo(px-11,yG);c.lineTo(px+11,yG);c.lineTo(px+6,yG-hSup);c.lineTo(px-6,yG-hSup);c.closePath();
+        c.fill();c.strokeStyle='#5A9E6F';c.lineWidth=1;c.stroke();
+      }
+      c.fillStyle='#1A4A8A';c.fillRect(px-pw/2,yP,pw,hP);
+      c.strokeStyle='#4A8EC4';c.lineWidth=1.5;c.strokeRect(px-pw/2,yP,pw,hP);
+      c.fillStyle='#7AB8E8';c.font='bold 8px JetBrains Mono,monospace';c.textAlign='center';
+      c.fillText('②',px,yP+hP/2+3);
+    });
+    if(d.longsPort.length>=2){
+      const x1=ox+d.longsPort[0]*sc,x2=ox+d.longsPort[1]*sc,yC=yP-15;
+      c.strokeStyle='#4A8EC4';c.lineWidth=1;c.setLineDash([3,3]);
+      c.beginPath();c.moveTo(x1,yP);c.lineTo(x1,yC-2);c.stroke();
+      c.beginPath();c.moveTo(x2,yP);c.lineTo(x2,yC-2);c.stroke();c.setLineDash([]);
+      c.beginPath();c.moveTo(x1,yC);c.lineTo(x2,yC);c.stroke();
+      c.fillStyle='#4A8EC4';c.font='bold 9px JetBrains Mono,monospace';c.textAlign='center';
+      c.fillText(`portée libre = ${d.porteeReelle.toFixed(2)} m`,(x1+x2)/2,yC-4);
+    }
+  }
+
+  // Solives (barre qui traverse, coupe à chaque extrémité de forme)
+  c.fillStyle='#7A5020';c.fillRect(ox,yS,dimH*sc,hS);
+  c.strokeStyle='#E8A85A';c.lineWidth=1.5;c.strokeRect(ox,yS,dimH*sc,hS);
+  c.fillStyle='#E8A85A';c.font='bold 9px JetBrains Mono,monospace';c.textAlign='center';
+  c.fillText(`① SOLIVES ×${d.solDetails.length} — ${d.secRaw}mm`,ox+dimH*sc/2,yS-5);
+
+  // Hauteur totale ossature
+  const htot=hSup+hP+hS+3;
+  c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=1;c.setLineDash([2,4]);
+  c.beginPath();c.moveTo(pad.l+4,yG);c.lineTo(pad.l+4,yS);c.stroke();c.setLineDash([]);
+  c.fillStyle='rgba(255,255,255,.35)';c.font='8px JetBrains Mono,monospace';c.textAlign='center';c.save();
+  c.translate(pad.l-4,(yG+yS)/2);c.rotate(-Math.PI/2);
+  c.fillText(`h≈${((htot/(sc||1))*100).toFixed(0)}cm tot.`,0,0);c.restore();
+
+  c.fillStyle='rgba(255,255,255,.3)';c.font='8px JetBrains Mono,monospace';c.textAlign='left';
+  c.fillText('① Solives  ② Porteuses  ③ Supports',pad.l,H-pad.b/3);
+}
+
+function schLames(c,W,H,d){
+  const pad={t:28,b:20,l:16,r:16};
+  const dW=W-pad.l-pad.r,dH=H-pad.t-pad.b;
+  const bb=d.bb;
+  const sc=Math.min(dW/(bb.mxX-bb.mnX||1),dH/(bb.mxY-bb.mnY||1));
+  const ox=pad.l+(dW-(bb.mxX-bb.mnX)*sc)/2,oy=pad.t+(dH-(bb.mxY-bb.mnY)*sc)/2;
+  const tx=x=>ox+(x-bb.mnX)*sc,ty=y=>oy+(y-bb.mnY)*sc;
+  const lw=parseInt(document.getElementById('p-lw').value)/1000;
+  const lea=parseInt(document.getElementById('p-lea').value)/1000;
+  const pas=lw+lea;
+  const lsens=document.getElementById('p-lsens').value;
+
+  d.full.forEach(z=>{
+    c.save();
+    c.beginPath();z.pts.forEach((p,i)=>i===0?c.moveTo(tx(p.x),ty(p.y)):c.lineTo(tx(p.x),ty(p.y)));c.closePath();
+    c.clip();
+    let idx=0;
+    if(lsens==='H'||lsens==='V'){
+      if(lsens==='H'){
+        for(let y=bb.mnY;y<=bb.mxY+lw;y+=pas,idx++){
+          const py1=ty(y),py2=ty(y+lw);
+          const px1=tx(bb.mnX),px2=tx(bb.mxX);
+          c.fillStyle=idx%2===0?'#C49A5A':'#B07A3A';c.fillRect(px1,py1,px2-px1,py2-py1);
+          if(sc>30){c.strokeStyle='#7A5020AA';c.lineWidth=.5;c.strokeRect(px1,py1,px2-px1,py2-py1);}
+        }
+      } else {
+        for(let x=bb.mnX;x<=bb.mxX+lw;x+=pas,idx++){
+          const px1=tx(x),px2=tx(x+lw);
+          const py1=ty(bb.mnY),py2=ty(bb.mxY);
+          c.fillStyle=idx%2===0?'#C49A5A':'#B07A3A';c.fillRect(px1,py1,px2-px1,py2-py1);
+          if(sc>30){c.strokeStyle='#7A5020AA';c.lineWidth=.5;c.strokeRect(px1,py1,px2-px1,py2-py1);}
+        }
+      }
+    } else {
+      const ext=(bb.mxX-bb.mnX+bb.mxY-bb.mnY)*sc;
+      for(let dd=-ext;dd<ext*2;dd+=pas*sc,idx++){
+        c.fillStyle=idx%2===0?'#C49A5A':'#B07A3A';
+        c.beginPath();c.moveTo(ox+dd,oy);c.lineTo(ox+dd+lw*sc,oy);
+        c.lineTo(ox+dd+lw*sc+ext,oy+ext);c.lineTo(ox+dd+ext,oy+ext);
+        c.closePath();c.fill();
+      }
+    }
+    // Découpes (trous)
+    d.holes.forEach(hz=>{
+      c.save();
+      c.beginPath();hz.pts.forEach((p,i)=>i===0?c.moveTo(tx(p.x),ty(p.y)):c.lineTo(tx(p.x),ty(p.y)));c.closePath();
+      c.fillStyle='#1A1108';c.fill();
+      c.strokeStyle='rgba(192,64,64,.7)';c.lineWidth=2;c.stroke();
+      c.restore();
+    });
+    c.restore();
+    // Contour forme
+    c.beginPath();z.pts.forEach((p,i)=>i===0?c.moveTo(tx(p.x),ty(p.y)):c.lineTo(tx(p.x),ty(p.y)));c.closePath();
+    c.strokeStyle=z.color;c.lineWidth=2;c.stroke();
+  });
+
+  c.fillStyle='rgba(200,170,130,.7)';c.font='bold 9px JetBrains Mono,monospace';c.textAlign='center';
+  c.fillText(`④ Lames ${document.getElementById('p-lw').value}mm · ${d.nbLames} lames · surf. nette ${d.surfNette.toFixed(2)} m²`,W/2,H-6);
+}
+
+// ═══════════════════════════════════════════════════════
+// RÉSULTATS COMPLETS
+// ═══════════════════════════════════════════════════════
+function buildResultats(){
+  const d=calcSolivage();
+  const ra=document.getElementById('res-alert');
+  if(!d){ra.innerHTML='<div class="al ar">⚠️ Aucune forme dessinée.</div>';return;}
+  ra.innerHTML='';
+
+  document.getElementById('res-cards').innerHTML=`
+    <div class="res-card"><div class="val">${d.surfNette.toFixed(2)}</div><div class="lbl">m² surface nette</div><div class="sub">${d.surfBrute.toFixed(2)} brut${d.surfDecoupe>0?' − '+d.surfDecoupe.toFixed(2)+' découpe':''}</div></div>
+    <div class="res-card"><div class="val">${d.solDetails.length}</div><div class="lbl">Solives réelles</div><div class="sub">${d.secRaw}mm · e=${(d.ea*100).toFixed(0)}cm</div></div>
+    <div class="res-card"><div class="val blue">${d.typeSup==='dalle'?'—':d.nbPort}</div><div class="lbl">Porteuses</div><div class="sub">${d.typeSup==='dalle'?'sur dalle':d.psecRaw+'mm'}</div></div>
+    <div class="res-card"><div class="val green">${d.prixTotal.toFixed(0)} €</div><div class="lbl">Total HT</div><div class="sub">oss. ${d.prixOss.toFixed(0)} + lames ${d.prixLames.toFixed(0)}</div></div>
+  `;
+
+  const pxSol=d.pxSol,pxPort=d.pxPort,lc=d.lc;
+  const avgL=d.solDetails.length?d.totalML/d.solDetails.length:0;
+  let rows=`
+    <tr class="tr-sec"><td colspan="5">① Solives — ${d.secRaw} mm · direction ${d.sens==='H'?'horizontale':'verticale'}</td></tr>
+    <tr><td>Nombre total de solives (formes réelles)</td><td>${d.solDetails.length}</td><td style="color:var(--txtm)">u.</td><td>—</td><td class="r">—</td></tr>
+    <tr><td>Longueur moyenne</td><td>${avgL.toFixed(2)}</td><td style="color:var(--txtm)">m</td><td>—</td><td class="r">—</td></tr>
+    <tr><td>ML net total</td><td>${(d.totalML/(1+d.ch)).toFixed(1)}</td><td style="color:var(--txtm)">ml</td><td>—</td><td class="r">—</td></tr>
+    <tr><td>ML brut (+${(d.ch*100).toFixed(0)}% chutes)</td><td>${d.totalML.toFixed(1)}</td><td style="color:var(--txtm)">ml</td><td>—</td><td class="r">—</td></tr>
+    <tr><td>Barres de ${lc}m à commander</td><td>${d.nbBarresTotal}</td><td style="color:var(--txtm)">u.</td><td>—</td><td class="r">—</td></tr>
+    <tr><td>Volume bois solives</td><td>${d.volSol.toFixed(3)}</td><td style="color:var(--txtm)">m³</td><td class="r">${pxSol} €/m³</td><td class="r">${d.prixSolives.toFixed(2)} €</td></tr>`;
+
+  if(d.typeSup!=='dalle'){
+    rows+=`<tr class="tr-sec"><td colspan="5">② Porteuses — ${d.psecRaw} mm</td></tr>
+      <tr><td>Porteuses intermédiaires (L=${d.lPort.toFixed(2)}m)</td><td class="rb">${d.nbPortInter}</td><td style="color:var(--txtm)">u.</td><td class="rb">${(pxPort*(d.psec.b/1000)*(d.psec.h/1000)*d.lPort).toFixed(2)} €</td><td class="rb">${(d.nbPortInter*(pxPort*(d.psec.b/1000)*(d.psec.h/1000)*d.lPort)).toFixed(2)} €</td></tr>
+      <tr><td>Porteuses de rive</td><td class="rb">${d.nbPortRive}</td><td style="color:var(--txtm)">u.</td><td class="rb">${(pxPort*(d.psec.b/1000)*(d.psec.h/1000)*d.lPort).toFixed(2)} €</td><td class="rb">${(d.nbPortRive*(pxPort*(d.psec.b/1000)*(d.psec.h/1000)*d.lPort)).toFixed(2)} €</td></tr>
+      <tr><td>ML total porteuses (+${(d.pch*100).toFixed(0)}%)</td><td class="rb">${d.mlPortBrut.toFixed(1)}</td><td style="color:var(--txtm)">ml</td><td>—</td><td class="rb">—</td></tr>
+      <tr><td>Barres ${d.plc}m</td><td class="rb">${d.barresPort}</td><td style="color:var(--txtm)">u.</td><td>—</td><td class="rb">—</td></tr>
+      <tr><td>Volume porteuses</td><td class="rb">${d.volPort.toFixed(3)}</td><td style="color:var(--txtm)">m³</td><td class="rb">${pxPort} €/m³</td><td class="rb">${d.prixPorteuses.toFixed(2)} €</td></tr>`;
+  }
+  if(d.typeSup!=='dalle'&&d.nbSup>0){
+    rows+=`<tr class="tr-sec"><td colspan="5">③ Supports — ${d.supLabel}</td></tr>
+      <tr><td>${d.supLabel} (${d.supDetail})</td><td class="rg">${d.nbSup}</td><td style="color:var(--txtm)">u.</td><td class="rg">${(d.prixSup/d.nbSup).toFixed(2)} €</td><td class="rg">${d.prixSup.toFixed(2)} €</td></tr>`;
+  }
+  rows+=`<tr class="tr-sec"><td colspan="5">④ Lames de terrasse — ${document.getElementById('p-lw').value}mm</td></tr>
+    <tr><td>Nb de lames (${d.lsens==='H'?'horizontal':d.lsens==='V'?'vertical':'diagonal'})</td><td>${d.nbLames}</td><td style="color:var(--txtm)">lames</td><td>—</td><td class="rg">—</td></tr>
+    <tr><td>ML total lames (+${(d.lch*100).toFixed(0)}%)</td><td>${d.mlLamesBrut.toFixed(1)}</td><td style="color:var(--txtm)">ml</td><td>—</td><td class="rg">—</td></tr>
+    <tr><td>Barres ${d.llc}m</td><td>${d.barresLames}</td><td style="color:var(--txtm)">u.</td><td>—</td><td class="rg">—</td></tr>
+    <tr><td>Surface × prix m²</td><td>${d.surfNette.toFixed(2)}</td><td style="color:var(--txtm)">m²</td><td class="rg">${d.lpx} €/m²</td><td class="rg">${d.prixLames.toFixed(2)} €</td></tr>
+    <tr class="tr-tot"><td colspan="2"><b>TOTAL GÉNÉRAL HT</b></td><td colspan="2" style="color:var(--txts);font-size:.75rem">ossature ${d.prixOss.toFixed(2)} € + lames ${d.prixLames.toFixed(2)} €</td><td class="r"><b>${d.prixTotal.toFixed(2)} €</b></td></tr>`;
+  document.getElementById('res-tbody').innerHTML=rows;
+
+  // Tableau détail solives
+  document.getElementById('res-sol-tbody').innerHTML=d.solDetails.map(s=>
+    `<tr ${s.isRive?'style="background:rgba(193,127,62,.07)"':''}>
+      <td style="color:var(--txts)">${s.num}</td>
+      <td style="color:var(--txts);font-size:.72rem">${s.pos}</td>
+      <td class="r">${s.len.toFixed(3)} m</td>
+      <td class="rb">${s.nbBarres}×${d.lc}m = ${s.lcReel.toFixed(2)}m</td>
+      <td style="color:var(--txtm);font-size:.7rem;text-align:right">${s.chute.toFixed(2)}m</td>
+    </tr>`
+  ).join('');
+}
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(r => console.log('SW ok', r.scope));
+  });
+}
+</script>
+</body>
+</html>
